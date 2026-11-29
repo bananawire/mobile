@@ -81,6 +81,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                             alerts: filteredAlerts,
                             loading: state.isLoading,
                             error: displayError,
+                            onActionDone: context.read<AlertsCubit>().recordAction,
                           ),
                           if (state.totalPages > 1) ...[
                             const SizedBox(height: 16),

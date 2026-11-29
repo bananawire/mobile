@@ -15,6 +15,8 @@ class AlertResponseResource {
   final String occurredAt;
   final String? resolvedAt;
   final String createdAt;
+  final String? recommendation;
+  final String? actionRecordedAt;
 
   AlertResponseResource({
     required this.id,
@@ -33,6 +35,8 @@ class AlertResponseResource {
     required this.occurredAt,
     this.resolvedAt,
     required this.createdAt,
+    this.recommendation,
+    this.actionRecordedAt,
   });
 
   factory AlertResponseResource.fromJson(
@@ -55,6 +59,8 @@ class AlertResponseResource {
       occurredAt: (json['occurredAt'] ?? '').toString(),
       resolvedAt: json['resolvedAt']?.toString(),
       createdAt: (json['createdAt'] ?? '').toString(),
+      recommendation: json['recommendation']?.toString(),
+      actionRecordedAt: json['actionRecordedAt']?.toString(),
     );
   }
 

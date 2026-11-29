@@ -4,17 +4,20 @@ import 'package:mobile/l10n/generated/app_localizations.dart';
 import '../../domain/model/valueobjects/alert.valueobject.dart';
 import 'alert_severity_badge.dart';
 import 'alert_status_badge.dart';
+import 'alert_recommendation.dart';
 
 class AlertTable extends StatelessWidget {
   final List<Alert>? alerts;
   final bool loading;
   final String error;
+  final ValueChanged<Alert>? onActionDone;
 
   const AlertTable({
     super.key,
     this.alerts,
     this.loading = false,
     this.error = '',
+    this.onActionDone,
   });
 
   @override
@@ -63,6 +66,11 @@ class AlertTable extends StatelessWidget {
                           endIndent: 16,
                         ),
                       _TableRow(alert: alert),
+                      if (alert.recommendation != null)
+                        AlertRecommendation(
+                          alert: alert,
+                          onActionDone: onActionDone,
+                        ),
                     ],
                   );
                 }),
