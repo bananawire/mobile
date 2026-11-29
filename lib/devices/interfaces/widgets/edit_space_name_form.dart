@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 class EditSpaceNameForm extends StatefulWidget {
   final bool isLoading;
@@ -47,7 +48,7 @@ class _EditSpaceNameFormState extends State<EditSpaceNameForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Edit space',
+            AppLocalizations.of(context)!.spaces_form_edit_title,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
@@ -55,15 +56,15 @@ class _EditSpaceNameFormState extends State<EditSpaceNameForm> {
             controller: _nameController,
             enabled: !widget.isLoading,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'Space name',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.spaces_form_name_label,
+              border: const OutlineInputBorder(),
             ),
             validator: (v) {
               final value = (v ?? '').trim();
-              if (value.isEmpty) return 'Name is required';
-              if (value.length < 2) return 'Name is too short';
-              if (value.length > 64) return 'Name is too long';
+              if (value.isEmpty) return AppLocalizations.of(context)!.org_form_name_required;
+              if (value.length < 2) return AppLocalizations.of(context)!.org_form_name_short;
+              if (value.length > 64) return AppLocalizations.of(context)!.org_form_name_long;
               return null;
             },
             onFieldSubmitted: (_) => _submit(),
@@ -77,7 +78,7 @@ class _EditSpaceNameFormState extends State<EditSpaceNameForm> {
                     width: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Save'),
+                : Text(AppLocalizations.of(context)!.common_save),
           ),
         ],
       ),
