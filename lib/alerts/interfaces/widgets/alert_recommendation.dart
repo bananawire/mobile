@@ -18,8 +18,11 @@ class AlertRecommendation extends StatelessWidget {
   Widget build(BuildContext context) {
     final recordedAt = alert.actionRecordedAt;
 
+    // Fixed width: the table scrolls horizontally, so the Row gets no width bound of its own.
+    // 852 = the six header cells (820) plus the 16 px side padding of each row.
     return Container(
       key: Key('alert-recommendation-${alert.id.value}'),
+      width: 852,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       child: Row(
         children: [
