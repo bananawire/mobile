@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:mobile/core/constants/api_constants.dart';
 import 'package:mobile/alerts/infrastructure/api/gateways/alerts.gateway.dart';
+import 'package:mobile/alerts/interfaces/rest/resources/alert_action.resource.dart';
 import 'package:mobile/alerts/interfaces/rest/resources/alert_page.resource.dart';
 import 'package:mobile/alerts/interfaces/rest/resources/daily_alert_summary.resource.dart';
 
@@ -10,6 +11,12 @@ class AlertsHttpGateway implements AlertsGateway {
   AlertsHttpGateway(this._dio);
 
   static const String _path = '${ApiConstants.apiPrefix}/alerts';
+
+  @override
+  Future<AlertActionResource> recordAlertAction({required String alertId}) async {
+    final response = await _dio.post('$_path/$alertId/actions');
+    return AlertActionResource.fromJson(response.data as Map<String, dynamic>);
+  }
 
   @override
   Future<AlertPageResource> getAlerts({

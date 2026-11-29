@@ -28,6 +28,12 @@ class Alert {
   final String? resolvedAt;
   final String createdAt;
 
+  /// EXP-01: recommendation sent only to accounts in variant B.
+  final String? recommendation;
+
+  /// When the account confirmed it acted on the recommendation.
+  final String? actionRecordedAt;
+
   const Alert({
     required this.id,
     required this.deviceId,
@@ -45,5 +51,31 @@ class Alert {
     required this.occurredAt,
     this.resolvedAt,
     required this.createdAt,
+    this.recommendation,
+    this.actionRecordedAt,
   });
+}
+
+extension AlertActionCopy on Alert {
+  /// Same alert with the time the action was recorded.
+  Alert withActionRecordedAt(String recordedAt) => Alert(
+        id: id,
+        deviceId: deviceId,
+        spaceId: spaceId,
+        spaceName: spaceName,
+        deviceName: deviceName,
+        metric: metric,
+        metricLabel: metricLabel,
+        metricUnit: metricUnit,
+        thresholdValue: thresholdValue,
+        actualValue: actualValue,
+        message: message,
+        status: status,
+        severity: severity,
+        occurredAt: occurredAt,
+        resolvedAt: resolvedAt,
+        createdAt: createdAt,
+        recommendation: recommendation,
+        actionRecordedAt: recordedAt,
+      );
 }
