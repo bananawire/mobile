@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mobile/shared/infrastructure/persistence/local/language_local_storage.dart';
+import 'package:mobile/shared/application/internal/cubits/locale_cubit.dart';
 import 'package:mobile/core/constants/api_constants.dart';
 import 'package:mobile/core/network/dio_client.dart';
 import 'package:mobile/iam/application/internal/commandservices/authentication_command_service_impl.dart';
@@ -17,7 +20,9 @@ import 'package:mobile/analytics/domain/services/analytics.query-service.dart';
 import 'package:mobile/analytics/infrastructure/api/gateways/analytics.gateway.dart';
 import 'package:mobile/analytics/infrastructure/api/gateways/analytics_http.gateway.dart';
 import 'package:mobile/analytics/interfaces/pages/analytics_cubit.dart';
+import 'package:mobile/alerts/application/internal/commandservices/alert_actions_command_service_impl.dart';
 import 'package:mobile/alerts/application/internal/queryservices/alerts_query_service_impl.dart';
+import 'package:mobile/alerts/domain/services/alert_actions.command-service.dart';
 import 'package:mobile/alerts/domain/services/alerts.query-service.dart';
 import 'package:mobile/alerts/infrastructure/api/gateways/alerts.gateway.dart';
 import 'package:mobile/alerts/infrastructure/api/gateways/alerts_http.gateway.dart';
@@ -71,8 +76,10 @@ import 'package:mobile/notifications/interfaces/pages/notifications_cubit.dart';
 
 final getIt = GetIt.instance;
 
-void setupServiceLocator() {
+void setupServiceLocator(SharedPreferences sharedPreferences) {
   // Core
+  getIt.registerSingleton<SharedPreferences>(sharedPreferences);
+  getIt.registerLazySingleton<LanguageLocalStorage>(() => LanguageLocalStorage(sharedPreferences));
   getIt.registerLazySingleton<TokenLocalStorage>(() => TokenLocalStorage());
   getIt.registerLazySingleton<DioClient>(
     () => DioClient(tokenStorage: getIt<TokenLocalStorage>()),
@@ -121,6 +128,9 @@ void setupServiceLocator() {
 
   getIt.registerLazySingleton<AlertsQueryService>(
     () => AlertsQueryServiceImpl(getIt<AlertsGateway>()),
+  );
+  getIt.registerLazySingleton<AlertActionsCommandService>(
+    () => AlertActionsCommandServiceImpl(getIt<AlertsGateway>()),
   );
 
   // Notifications Context
@@ -220,6 +230,7 @@ void setupServiceLocator() {
   getIt.registerFactory<AlertsCubit>(
     () => AlertsCubit(
       getIt<AlertsQueryService>(),
+      getIt<AlertActionsCommandService>(),
     ),
   );
 
@@ -272,5 +283,9 @@ void setupServiceLocator() {
 
   getIt.registerLazySingleton<NotificationsCubit>(
     () => NotificationsCubit(getIt<NotificationsQueryService>()),
+  );
+
+  getIt.registerLazySingleton<LocaleCubit>(
+    () => LocaleCubit(getIt<LanguageLocalStorage>()),
   );
 }

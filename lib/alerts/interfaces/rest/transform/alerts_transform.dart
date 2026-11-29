@@ -32,6 +32,8 @@ Alert alertResponseResourceToDomain(
     occurredAt: resource.occurredAt,
     resolvedAt: resource.resolvedAt,
     createdAt: resource.createdAt,
+    recommendation: resource.recommendation,
+    actionRecordedAt: resource.actionRecordedAt,
   );
 }
 

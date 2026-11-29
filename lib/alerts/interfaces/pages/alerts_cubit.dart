@@ -5,6 +5,8 @@ import 'package:mobile/alerts/domain/model/valueobjects/alert_page.valueobject.d
 import 'package:mobile/alerts/domain/model/valueobjects/alert_status.valueobject.dart';
 import 'package:mobile/alerts/domain/model/valueobjects/daily_alert_count.valueobject.dart';
 import 'package:mobile/alerts/domain/model/valueobjects/metric_type.valueobject.dart';
+import 'package:mobile/alerts/domain/model/commands/record_alert_action.command.dart';
+import 'package:mobile/alerts/domain/services/alert_actions.command-service.dart';
 import 'package:mobile/alerts/domain/services/alerts.query-service.dart';
 
 import '../../domain/model/queries/get_alerts_by_space.query.dart';
@@ -24,11 +26,51 @@ enum AlertViewMode {
 
 class AlertsCubit extends Cubit<AlertsState> {
   final AlertsQueryService _queryService;
+  final AlertActionsCommandService _actionsService;
   String? _selectedSpaceId;
+  final Set<String> _pendingActions = {};
 
   AlertsCubit(
     this._queryService,
+    this._actionsService,
   ) : super(const AlertsState());
+
+  /// EXP-01: records that the account followed the recommendation of [alert].
+  Future<void> recordAction(Alert alert) async {
+    final id = alert.id.value;
+    if (_pendingActions.contains(id)) return;
+    _pendingActions.add(id);
+    final result = await _actionsService.handleRecordAlertAction(
+      RecordAlertActionCommand(alertId: alert.id),
+    );
+    _pendingActions.remove(id);
+    result.fold(
+      (failure) {
+        if (failure.statusCode == 409) {
+          refreshAlerts();
+        } else {
+          emit(state.copyWith(errorMessage: failure.message));
+        }
+      },
+      (recordedAt) => emit(state.copyWith(
+        activeAlertsPage: _withAction(state.activeAlertsPage, id, recordedAt),
+        historyAlertsPage: _withAction(state.historyAlertsPage, id, recordedAt),
+      )),
+    );
+  }
+
+  AlertPage? _withAction(AlertPage? page, String alertId, String recordedAt) {
+    if (page == null) return null;
+    return AlertPage(
+      content: page.content
+          .map((a) => a.id.value == alertId ? a.withActionRecordedAt(recordedAt) : a)
+          .toList(),
+      totalElements: page.totalElements,
+      totalPages: page.totalPages,
+      size: page.size,
+      number: page.number,
+    );
+  }
 
   Future<void> load() async {
     emit(state.copyWith(

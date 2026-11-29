@@ -1,7 +1,11 @@
+  import 'package:mobile/alerts/interfaces/rest/resources/alert_action.resource.dart';
   import 'package:mobile/alerts/interfaces/rest/resources/alert_page.resource.dart';
   import 'package:mobile/alerts/interfaces/rest/resources/daily_alert_summary.resource.dart';
 
   abstract class AlertsGateway {
+    /// EXP-01: POST /alerts/{alertId}/actions (201, 404 or 409).
+    Future<AlertActionResource> recordAlertAction({required String alertId});
+
     Future<AlertPageResource> getAlerts({
       required int page,
       required int size,
